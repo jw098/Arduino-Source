@@ -4,7 +4,7 @@
  *
  */
 
-#ifdef PA_AutoDispatch_arm64_20_M1
+#ifdef PA_AutoDispatch_arm64_13_NEON
 
 #include <arm_neon.h>
 #include "Common/Cpp/TestRunners/UnitTestDatabase.h"
@@ -18,6 +18,8 @@ namespace ScaleInvariantMatrixMatch{
 
 struct Context_arm64_NEON{
     using vtype = float32x4_t;
+
+    static constexpr bool UNROLL = true;
 
     static PA_FORCE_INLINE vtype vzero(){
         return vdupq_n_f32(0.0f);

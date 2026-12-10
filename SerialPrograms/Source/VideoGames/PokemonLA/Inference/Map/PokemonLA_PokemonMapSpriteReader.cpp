@@ -13,6 +13,7 @@
 #include <cfloat>
 #include <functional>
 #include <sstream>
+#include <iomanip>
 #include <array>
 #include <string>
 #include <vector>
@@ -805,12 +806,12 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
 
     // configs for the algorithm:
     const size_t num_feature_candidates = 10;
-    const double color_difference_threshold = 10.0;
+    const double color_difference_threshold = 15.0;
     const double gradient_confidence_threshold = 2.0;
     const double color_to_gradient_confidence_scale = 2.0;
 
     MapSpriteMatchResult result;
-    logger.log("Start map MMO sprite matching:");
+    logger.log("Start map MMO sprite matching:", LogLevel::Debug);
 
     // This map has the match score for all sprites.
     // This map must be not empty for subsequent computation.
@@ -832,7 +833,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
             }
             os << result.candidates[i];
         }
-        logger.log(os.str());
+        logger.log(os.str(), LogLevel::Debug);
     }
 
     // Should not happen if we correctly loads the sprite data.
@@ -840,7 +841,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         return result;
     }
 
-    logger.log("Color matching...");
+    logger.log("Color matching...", LogLevel::Debug);
     {
         const ImagePixelBox expanded_box = box.expand_as(2);
         const ImageHSV32 sprite_hsv = compute_MMO_sprite_color_hsv(extract_box_reference(screen, expanded_box));
@@ -873,13 +874,13 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
             const auto& stats = sprite_map.find(slug)->second.rgb_stats;
             std::ostringstream os;
             os << p.first << " - " << slug << " " << stats.stddev.sum();
-            logger.log(os.str());
+            logger.log(os.str(), LogLevel::Debug);
         }
         if (result_count == 5){
             size_t num_rest_results = result.color_match_results.size() - 5;
             std::ostringstream os;
             os << "Skip " << num_rest_results << " more result" << (num_rest_results > 1 ? "s" : "");
-            logger.log(os.str());
+            logger.log(os.str(), LogLevel::Debug);
         }
         
         result_count++;
@@ -896,7 +897,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     if (color_second == result.color_match_results.end()){
         // we only have one color match result.
         result.color_lead = DBL_MAX;
-        logger.log("Single color match result: " + color_top_slug);
+        logger.log("Single color match result: " + color_top_slug, LogLevel::Debug);
         save_debug_image_if_required(result);
         return result;
     }
@@ -907,17 +908,17 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     {
         std::ostringstream os;
         os << "Top color score: " << result.color_score << " diff to second: " << result.color_lead;
-        logger.log(os.str());
+        logger.log(os.str(), LogLevel::Debug);
     }
 
     if (result.color_lead >= color_difference_threshold){
-        logger.log("Color difference large enough. Good match: " + result.slug);
+        logger.log("Color difference large enough. Good match: " + result.slug, LogLevel::Debug);
         result.second_slug = color_second->second;
         save_debug_image_if_required(result);
         return result;
     }
 
-    logger.log("Gradient matching...");
+    logger.log("Gradient matching...", LogLevel::Debug);
     ImageRGB32 gradient_image = compute_MMO_sprite_gradient(extract_box_reference(screen, box));
     
     // std::ostringstream os;
@@ -938,12 +939,12 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
             size_t num_rest_results = result.gradient_match_results.size() - 5;
             std::ostringstream os;
             os << "Skip " << num_rest_results << " more result" << (num_rest_results > 1 ? "s" : "");
-            logger.log(os.str());
+            logger.log(os.str(), LogLevel::Debug);
             break;
         }
         std::ostringstream os;
         os << p.first << " - " << p.second;
-        logger.log(os.str());
+        logger.log(os.str(), LogLevel::Debug);
         result_count++;
     }
 
@@ -962,11 +963,11 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
     {
         std::ostringstream os;
         os << "Top gradient score: " << result.gradient_score << " diff to second: " << result.gradient_lead;
-        logger.log(os.str());
+        logger.log(os.str(), LogLevel::Debug);
     }
 
     if (result.gradient_lead >= gradient_confidence_threshold){
-        logger.log("Gradient difference large enough. Good match: " + result.slug);
+        logger.log("Gradient difference large enough. Good match: " + result.slug, LogLevel::Debug);
         save_debug_image_if_required(result);
         return result;
     }
@@ -982,7 +983,7 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         os << "Gradient difference not large enough. Check color difference: " << 
             result.graident_top_color_score << " vs " << result.gradient_second_color_score << ", diff: " <<
             color_diff;
-        logger.log(os.str());
+        logger.log(os.str(), LogLevel::Debug);
     }
     
     // If color score is more confident in telling those two sprites apart
@@ -990,10 +991,10 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
         if (color_diff < 0){ // second gradient sprite is better in color matching than the first graident sprite:
             result.pick_gradient_second = true;
             std::swap(result.slug, result.second_slug);
-            logger.log("Switch to more confident color result: " + result.slug);
+            logger.log("Switch to more confident color result: " + result.slug, LogLevel::Debug);
         }
     }else{
-        logger.log("Low confidence match: " + result.slug);
+        logger.log("Low confidence match: " + result.slug, LogLevel::Debug);
     }
 
     save_debug_image_if_required(result);
@@ -1004,7 +1005,61 @@ MapSpriteMatchResult match_sprite_on_map(Logger& logger, const ImageViewRGB32& s
 
 
 
+namespace {
 
+//  Match each MMO question mark found in a test image to a target location, for `Test_MMOSpriteMatcher`.
+//  Use a greedy strategy to match each `detected_boxes` center to the closest 2D coordinates in `targets`.
+//  `detected_boxes`: the question marks found by the tested detector.
+//  `targets`: the golden sprites, each with a 2D coordinate.
+//  Return a vector the size of `detected_boxes`: maps: detected box -> the matched index in `targets`,
+//  or SIZE_MAX if it matched none.
+std::vector<size_t> match_MMO_boxes_to_test_targets(
+    size_t image_width, size_t image_height,
+    const std::vector<ImagePixelBox>& detected_boxes,
+    const std::vector<SlugWith2DCoordinate>& targets
+){
+    struct Candidate{
+        double dist_sqr;
+        size_t box;
+        size_t target;
+    };
+    std::vector<Candidate> candidates;
+    const double match_dist_threshold = std::min(image_width, image_height) / 10.0;
+    const double match_dist_sqr_threshold = match_dist_threshold * match_dist_threshold;
+    for (size_t i = 0; i < detected_boxes.size(); i++){
+        const ImagePixelBox& box = detected_boxes[i];
+        const double box_x = (double)box.center_x();
+        const double box_y = (double)box.center_y();
+        for (size_t j = 0; j < targets.size(); j++){
+            const double target_x = targets[j].x * (double)image_width;
+            const double target_y = targets[j].y * (double)image_height;
+
+            const double dx = target_x - box_x;
+            const double dy = target_y - box_y;
+            const double d2 = dx * dx + dy * dy;
+            if (d2 <= match_dist_sqr_threshold){
+                candidates.push_back({d2, i, j});
+            }
+        }
+    }
+    std::stable_sort(candidates.begin(), candidates.end(), [](const Candidate& a, const Candidate& b){
+        return a.dist_sqr < b.dist_sqr;
+    });
+
+    // Greedy matching based on the shortest distance
+    std::vector<size_t> matched_target_index(detected_boxes.size(), SIZE_MAX);
+    std::vector<bool> target_matched(targets.size(), false);
+    for (const Candidate& candidate : candidates){
+        if (matched_target_index[candidate.box] != SIZE_MAX || target_matched[candidate.target]){
+            continue;
+        }
+        matched_target_index[candidate.box] = candidate.target;
+        target_matched[candidate.target] = true;
+    }
+    return matched_target_index;
+}
+
+}
 
 
 class Test_MMOSpriteMatcher : public ImageUnitTest{
@@ -1053,8 +1108,7 @@ public:
             }
         }
         if (region == MapRegion::NONE){
-            cout << "Error: filename should contain a region name (e.g. \"Fieldlands\")." << endl;
-            return 1;
+            return "Error: the file name should contain a region name (e.g. \"Fieldlands\"): " + image_paths()[0];
         }
 
         const std::string mmo_revealed_txt_path = (parent_dir / Filesystem::Path("_" + base_name + ".txt")).string();
@@ -1071,15 +1125,37 @@ public:
             return "Error: cannot load MMO revealed sprites image file " + image_paths()[1];
         }
 
-        std::vector<std::string> target_sprites;
-        if (load_slug_list(mmo_revealed_txt_path, target_sprites) == false){
-            return false;
+        //  Find target sprite slugs and their locations on image from the golden file.
+        //  Each line is "<slug> <x> <y>", e.g. "psyduck 0.6276 0.4426": the center of the question mark,
+        //  relative to the image size.
+        std::vector<SlugWith2DCoordinate> target_sprites;
+        if (!load_slug_list_with_2d_coordinates(mmo_revealed_txt_path, target_sprites)){
+            return "Error: cannot load the golden sprite list " + mmo_revealed_txt_path;
         }
 
-        cout << "Target sprites: " << target_sprites.size() << " total" << endl;
-        for (const auto& slug : target_sprites){
-            cout << "- " << slug << endl;
+        //  A slug can end with "?", e.g. "psyduck? 0.5307 0.6389". This means it is an optional target:
+        //  the question mark is partly covered by another map icon, like a satchel or a flag.
+        //  The detector may or may not find it. So the test should handle both cases.
+        std::vector<bool> target_is_optional(target_sprites.size(), false);
+        for (size_t i = 0; i < target_sprites.size(); i++){
+            std::string& slug = target_sprites[i].slug;
+            if (slug.size() > 1 && slug.back() == '?'){
+                slug.pop_back();  // remove '?'
+                target_is_optional[i] = true;
+            }
         }
+
+        auto point_to_str = [](double x, double y) -> std::string{
+            std::ostringstream os;
+            os << std::fixed << std::setprecision(4) << x << " " << y;
+            return os.str();
+        };
+        //  The center of `box` relative to the size of the question mark image, e.g. "0.6276 0.4426".
+        const double image_width = (double)question_mark_image.width();
+        const double image_height = (double)question_mark_image.height();
+        auto box_center_to_str = [&](const ImagePixelBox& box){
+            return point_to_str((double)box.center_x() / image_width, (double)box.center_y() / image_height);
+        };
 
         MMOQuestionMarkDetector detector(logger);
 
@@ -1094,68 +1170,110 @@ public:
             return a.center_x() < b.center_x();
         });
 
-        cout << "Detect MMO question marks:" << endl;
+        //  e.g. "- 0.6276 0.4426": the box center relative to the image size, as in the golden file.
+        std::string detected_str = "Detect MMO question marks at:";
         for (const auto& box : quest_results){
-            cout << "- " << box.center_x() << ", " << box.center_y() << " " << box.width() << " x " << box.height() << endl;
+            detected_str += "\n- " + box_center_to_str(box);
+        }
+        logger.log(detected_str, LogLevel::Debug);
+
+        //  matched_target_index[i]: quest result i -> the index in `target_sprites` that matches this found question mark.
+        //  SIZE_MAX if it matches none.
+        const std::vector<size_t> matched_target_index = match_MMO_boxes_to_test_targets(
+            question_mark_image.width(), question_mark_image.height(),
+            quest_results, target_sprites
+        );
+        std::string target_sprite_match_error_msg;
+        std::vector<bool> target_found(target_sprites.size(), false);
+        for (size_t i = 0; i < quest_results.size(); i++){
+            if (matched_target_index[i] == SIZE_MAX){
+                target_sprite_match_error_msg += "Extra question mark at " + box_center_to_str(quest_results[i]) + ". ";
+            }else{
+                target_found[matched_target_index[i]] = true;
+            }
+        }
+        for (size_t t = 0; t < target_sprites.size(); t++){
+            if (target_found[t]){
+                continue;
+            }
+            // target is not found:
+            if (target_is_optional[t]){
+                logger.log(
+                    "Optional question mark of " + target_sprites[t].slug + " at " +
+                    point_to_str(target_sprites[t].x, target_sprites[t].y) + " is not found.",
+                    LogLevel::Debug
+                );
+                continue;
+            }
+            target_sprite_match_error_msg += "Missed question mark of " + target_sprites[t].slug + " at " +
+                point_to_str(target_sprites[t].x, target_sprites[t].y) + ". ";
+        }
+        if (!target_sprite_match_error_msg.empty()){
+            cerr << "Error: " << target_sprite_match_error_msg << endl;
         }
 
-        if (quest_results.size() != target_sprites.size()){
-            cerr << "Error: the number of MMO question marks detected is not correct: " << quest_results.size() << " should be " <<
-                target_sprites.size() << endl;
-            return "Error: the number of MMO question marks detected is not correct: " + std::to_string(quest_results.size()) +
-            " should be " + std::to_string(target_sprites.size());
-        }
-
-        // static int count = 0;
+//  Define to save the found question mark boxes drawn on both test images, to debug a failure.
+// #define _SAVE_MMO_DEBUG_IMAGES
+#ifdef _SAVE_MMO_DEBUG_IMAGES
+        static int count = 0;
         ImageRGB32 output_sprite = sprite_image.copy();
         ImageRGB32 output_quest = question_mark_image.copy();
+#endif
         std::vector<ImagePixelBox> new_boxes;
         for (size_t i = 0; i < quest_results.size(); i++){
             auto box = quest_results[i];
+#ifdef _SAVE_MMO_DEBUG_IMAGES
             draw_box(output_quest, box, combine_rgb(255, 0, 0));
             draw_box(output_sprite, box, combine_rgb(255, 0, 0));
+#endif
 
             pxint_t radius = (pxint_t)((box.width() + box.height()) / 4 + 0.5);
             pxint_t center_x = (pxint_t)box.center_x();
             pxint_t center_y = (pxint_t)box.center_y();
             auto new_box = ImagePixelBox(center_x - radius, center_y - radius, center_x + radius, center_y + radius);
             new_boxes.push_back(new_box);
-
-            // std::ostringstream os;
-            // os << "test_sprite_" << count << "_" << std::setfill('0') << std::setw(2) << i << ".png";
-            // std::string sprite_filename = os.str();
-            // extract_box_reference(sprite_image, new_box).save(sprite_filename);
         }
-        // output_quest.save("test_MMO_question_mark_detection_" + std::to_string(count) + ".png");
-        // output_sprite.save("test_sprite_detection_" + std::to_string(count) + ".png");
+#ifdef _SAVE_MMO_DEBUG_IMAGES
+        output_quest.save("test_MMO_question_mark_detection_" + std::to_string(count) + ".png");
+        output_sprite.save("test_sprite_detection_" + std::to_string(count) + ".png");
+        count++;
+#endif
 
         size_t success_count = 0;
+        //  Each wrong sprite match, e.g. "Read haunter instead of gastly at 0.6276 0.4426. "
+        //  It goes into the failure message, since the per-match log lines are at `LogLevel::Debug`.
+        std::string wrong_match_msg;
         for (size_t i = 0; i < quest_results.size(); i++){
-            // XXX
-            // if (i != 9){
-                // continue;
-            // }
-            cout << "--------------------------------------------------------------------" << endl;
-            cout << i << ": Target slug: " << target_sprites[i] << endl;
+            if (matched_target_index[i] == SIZE_MAX){
+                continue;   //  An extra question mark, already in `target_sprite_match_error_msg`.
+            }
+            const std::string& target_slug = target_sprites[matched_target_index[i]].slug;
+            logger.log(
+                "--------------------------------------------------------------------\n" +
+                std::to_string(i) + ": Target slug: " + target_slug,
+                LogLevel::Debug
+            );
 
             bool debug_mode = false;
             auto result = match_sprite_on_map(logger, sprite_image, new_boxes[i], region, debug_mode);
-            if (result.slug == target_sprites[i]){
+            if (result.slug == target_slug){
                 success_count++;
-                cout << "Match SUCCESS" << endl;
+                logger.log("Match SUCCESS", LogLevel::Debug);
             }else{
-                cout << "Match FAILURE" << endl;
+                logger.log("Match FAILURE", LogLevel::Debug);
+                wrong_match_msg += "Read " + result.slug + " instead of " + target_slug +
+                    " at " + box_center_to_str(quest_results[i]) + ". ";
             }
         }
 
-        if (success_count == target_sprites.size()){
-            cout << "ALL SUCCESS" << endl;
-        }else{
-            cout << "FAILURE: " << target_sprites.size() - success_count << "/" << target_sprites.size() << endl;
-            return "FAILURE: " + std::to_string(target_sprites.size() - success_count) + "/" + std::to_string(target_sprites.size());
+        if (success_count != quest_results.size() || !target_sprite_match_error_msg.empty()){
+            const std::string failure = target_sprite_match_error_msg + wrong_match_msg +
+                "FAILURE: " + std::to_string(quest_results.size() - success_count) + "/" + std::to_string(quest_results.size());
+            cout << failure << endl;
+            return failure;
         }
-        // count++;
 
+        logger.log("ALL SUCCESS", LogLevel::Debug);
         return true;
     };
 };

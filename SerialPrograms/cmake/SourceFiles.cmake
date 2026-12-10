@@ -80,6 +80,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Exceptions.h
     ../Common/Cpp/ExpressionEvaluator.cpp
     ../Common/Cpp/ExpressionEvaluator.h
+    ../Common/Cpp/ExpressionEvaluator_Tests.cpp
+    ../Common/Cpp/ExpressionEvaluator_Tests.h
     ../Common/Cpp/Filesystem/FileIO.cpp
     ../Common/Cpp/Filesystem/FileIO.h
     ../Common/Cpp/Filesystem/FilePath.cpp
@@ -97,6 +99,10 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Hardware/Hardware_x86_Linux.tpp
     ../Common/Cpp/Hardware/Hardware_x86_Windows.tpp
     ../Common/Cpp/HttpServer/AbstractHttpServer.h
+    ../Common/Cpp/HttpServer/HttpServer.cpp
+    ../Common/Cpp/HttpServer/HttpServer.h
+    ../Common/Cpp/HttpServer/HttpServer_Tests.cpp
+    ../Common/Cpp/HttpServer/HttpServer_Tests.h
     ../Common/Cpp/ImageResolution.cpp
     ../Common/Cpp/ImageResolution.h
     ../Common/Cpp/Json/JsonArray.cpp
@@ -118,6 +124,9 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Logging/GlobalLogger.h
     ../Common/Cpp/Logging/LastLogTracker.cpp
     ../Common/Cpp/Logging/LastLogTracker.h
+    ../Common/Cpp/Logging/LogLevel.cpp
+    ../Common/Cpp/Logging/LogLevel.h
+    ../Common/Cpp/Logging/LoggerHolder.h
     ../Common/Cpp/Logging/MultiOutputLogger.h
     ../Common/Cpp/Logging/TaggedLogger.cpp
     ../Common/Cpp/Logging/TaggedLogger.h
@@ -181,6 +190,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     ../Common/Cpp/Strings/StringTools.h
     ../Common/Cpp/Strings/Unicode.cpp
     ../Common/Cpp/Strings/Unicode.h
+    ../Common/Cpp/Strings/UniqueNames.cpp
+    ../Common/Cpp/Strings/UniqueNames.h
     ../Common/Cpp/Time.cpp
     ../Common/Cpp/Time.h
     ../Common/Cpp/UiWrapper.h
@@ -284,6 +295,8 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/Controllers/Joystick.cpp
     Source/Controllers/Joystick.h
     Source/Controllers/JoystickTools.h
+    Source/Controllers/JoystickTools_Tests.cpp
+    Source/Controllers/JoystickTools_Tests.h
     Source/Controllers/NullController.cpp
     Source/Controllers/NullController.h
     Source/Controllers/PABotBase2/PABotBase2_CommandQueueManager.cpp
@@ -338,6 +351,9 @@ file(GLOB CORE_LIBRARY_SOURCES
     Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch_PABotBase2_ProController.h
     Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch_PABotBase2_WiredController.cpp
     Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch_PABotBase2_WiredController.h
+    Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_OemController.cpp
+    Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_OemController.h
+    Source/NintendoSwitch/Controllers/PABotBase2/NintendoSwitch2_PABotBase2_ProController.h
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.cpp
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController.h
     Source/NintendoSwitch/Controllers/Procon/NintendoSwitch_ProController_from_Keyboard.cpp
@@ -406,6 +422,7 @@ file(GLOB LIBRARY_SOURCES
     ../Common/Cpp/SIMDDebuggers.h
     ../Common/Cpp/Sockets/AbstractClientSocket.h
     ../Common/Cpp/Sockets/AbstractServerSocket.h
+    ../Common/Cpp/Sockets/AbstractServerSocketConnection.h
     ../Common/Cpp/Sockets/ClientSocket.cpp
     ../Common/Cpp/Sockets/ClientSocket.h
     ../Common/Cpp/Sockets/ClientSocket_POSIX.cpp
@@ -414,13 +431,15 @@ file(GLOB LIBRARY_SOURCES
     ../Common/Cpp/Sockets/ClientSocket_Qt.h
     ../Common/Cpp/Sockets/ClientSocket_WinSocket.cpp
     ../Common/Cpp/Sockets/ClientSocket_WinSocket.h
-    ../Common/Cpp/Sockets/ServerSocket_POSIX.cpp
-    ../Common/Cpp/Sockets/ServerSocket_WinSocket.cpp
-    ../Common/Cpp/Sockets/ServerSocket_Qt.cpp
-    ../Common/Cpp/Sockets/ServerSocket_POSIX.h
-    ../Common/Cpp/Sockets/ServerSocket_WinSocket.h
-    ../Common/Cpp/Sockets/ServerSocket_Qt.h
     ../Common/Cpp/Sockets/ServerSocket.h
+    ../Common/Cpp/Sockets/ServerSocket_POSIX.cpp
+    ../Common/Cpp/Sockets/ServerSocket_POSIX.h
+    ../Common/Cpp/Sockets/ServerSocket_Qt.cpp
+    ../Common/Cpp/Sockets/ServerSocket_Qt.h
+    ../Common/Cpp/Sockets/ServerSocket_WinSocket.cpp
+    ../Common/Cpp/Sockets/ServerSocket_WinSocket.h
+    ../Common/Cpp/Sockets/ServerSocket_Tests.cpp
+    ../Common/Cpp/Sockets/ServerSocket_Tests.h
     ../Common/Cpp/Sockets/Sockets_Tests.cpp
     ../Common/Cpp/Sockets/Sockets_Tests.h
     ../Common/Cpp/StreamConnections/MockDevice.cpp
@@ -603,8 +622,12 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/ImageTools/ImageBoxes.h
     Source/CommonFramework/ImageTools/ImageDiff.cpp
     Source/CommonFramework/ImageTools/ImageDiff.h
+    Source/CommonFramework/ImageTools/ImageHistogram.cpp
+    Source/CommonFramework/ImageTools/ImageHistogram.h
     Source/CommonFramework/ImageTools/ImageStats.cpp
     Source/CommonFramework/ImageTools/ImageStats.h
+    Source/CommonFramework/ImageTools/ImageStats_Tests.cpp
+    Source/CommonFramework/ImageTools/ImageStats_Tests.h
     Source/CommonFramework/ImageTypes/BinaryImage.cpp
     Source/CommonFramework/ImageTypes/BinaryImage.h
     Source/CommonFramework/ImageTypes/ImageHSV32.cpp
@@ -692,8 +715,15 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/Recording/StreamHistoryTracker_Null.h
     Source/CommonFramework/Recording/StreamHistoryTracker_ParallelStreams.h
     Source/CommonFramework/Recording/StreamHistoryTracker_RecordOnTheFly.h
+    Source/CommonFramework/Recording/StreamHistoryTracker_Ring.cpp
+    Source/CommonFramework/Recording/StreamHistoryTracker_Ring.h
     Source/CommonFramework/Recording/StreamHistoryTracker_SaveFrames.cpp
     Source/CommonFramework/Recording/StreamHistoryTracker_SaveFrames.h
+    Source/CommonFramework/Recording/StreamHistory_FfmpegPtr.h
+    Source/CommonFramework/Recording/StreamHistory_H264.cpp
+    Source/CommonFramework/Recording/StreamHistory_H264.h
+    Source/CommonFramework/Recording/StreamHistory_Tests.cpp
+    Source/CommonFramework/Recording/StreamHistory_Tests.h
     Source/CommonFramework/Recording/StreamRecorder.cpp
     Source/CommonFramework/Recording/StreamRecorder.h
     Source/CommonFramework/ResourceDownload/DownloadThread.cpp
@@ -742,7 +772,6 @@ file(GLOB LIBRARY_SOURCES
     Source/CommonFramework/VideoPipeline/Backends/CameraWidgetQt6_QQuickWidget.h
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.cpp
     Source/CommonFramework/VideoPipeline/Backends/MediaServicesQt6.h
-    Source/CommonFramework/VideoPipeline/Backends/QCameraThread.h
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.cpp
     Source/CommonFramework/VideoPipeline/Backends/QFormatAggregator.h
     Source/CommonFramework/VideoPipeline/Backends/QVideoFrameCache.h
@@ -1122,6 +1151,7 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x4_Default.cpp
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x64_x64_AVX512.cpp
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x8_arm64_NEON.cpp
+    Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x8_arm64_NEON_DotProd.cpp
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Core_64x8_x64_SSE42.cpp
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Default.h
     Source/Kernels/BinaryImageFilters/Kernels_BinaryImage_BasicFilters_Routines.h
@@ -1179,6 +1209,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean.cpp
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean.h
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_ARM64_NEON.cpp
+    Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_ARM64_NEON.h
+    Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_ARM64_NEON_DotProd.cpp
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_Default.cpp
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_Tests.cpp
     Source/Kernels/ImageFilters/RGB32_EuclideanDistance/Kernels_ImageFilter_RGB32_Euclidean_Tests.h
@@ -1192,6 +1224,18 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/ImageFilters/RGB32_Range/Kernels_ImageFilter_RGB32_Range_x64_AVX2.cpp
     Source/Kernels/ImageFilters/RGB32_Range/Kernels_ImageFilter_RGB32_Range_x64_AVX512.cpp
     Source/Kernels/ImageFilters/RGB32_Range/Kernels_ImageFilter_RGB32_Range_x64_SSE42.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion.h
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_arm64_NEON.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Core.h
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Default.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Benchmark.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Benchmark.h
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Tests.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_Tests.h
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_AVX2.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_AVX512-VBMI.cpp
+    Source/Kernels/YUVConversion/Kernels_YUVConversion_x64_SSE41.cpp
     Source/Kernels/ImageScaleBrightness/Kernels_ImageScaleBrightness.cpp
     Source/Kernels/ImageScaleBrightness/Kernels_ImageScaleBrightness.h
     Source/Kernels/ImageScaleBrightness/Kernels_ImageScaleBrightness_arm64_NEON.cpp
@@ -1204,6 +1248,7 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr.h
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_arm64_NEON.cpp
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_arm64_NEON_DotProd.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_Default.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_TestInfra.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_TestInfra.h
@@ -1212,6 +1257,9 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqr_x64_SSE41.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev.h
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_arm64_NEON.cpp
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_arm64_NEON.h
+    Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_arm64_NEON_DotProd.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_Default.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_TestInfra.cpp
     Source/Kernels/ImageStats/Kernels_ImagePixelSumSqrDev_TestInfra.h
@@ -1269,6 +1317,7 @@ file(GLOB LIBRARY_SOURCES
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x64_x64_AVX512.h
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_arm64_NEON.cpp
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_arm64_NEON.h
+    Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_arm64_NEON_DotProd.cpp
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_x64_SSE42.cpp
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64x8_x64_SSE42.h
     Source/Kernels/Waterfill/Kernels_Waterfill_Core_64xH_Default.cpp
@@ -1293,18 +1342,29 @@ file(GLOB LIBRARY_SOURCES
     Source/ML/Inference/ML_PaddleOCRDetector.h
     Source/ML/Inference/ML_PaddleOCRPipeline.cpp
     Source/ML/Inference/ML_PaddleOCRPipeline.h
+    Source/ML/Inference/ML_PaddleOCRRecognizer.cpp
+    Source/ML/Inference/ML_PaddleOCRRecognizer.h
     Source/ML/Inference/ML_YOLONavigation.cpp
     Source/ML/Inference/ML_YOLONavigation.h
-    Source/ML/Inference/ML_YOLOv5Detector.cpp
-    Source/ML/Inference/ML_YOLOv5Detector.h
+    Source/ML/Inference/ML_YOLODetector.cpp
+    Source/ML/Inference/ML_YOLODetector.h
     Source/ML/ML_Panels.cpp
     Source/ML/ML_Panels.h
+    Source/ML/Models/ML_ModelCache.cpp
+    Source/ML/Models/ML_ModelCache.h
+    Source/ML/Models/ML_ONNXFieldNumbers.h
+    Source/ML/Models/ML_ONNXModelEditing.cpp
+    Source/ML/Models/ML_ONNXModelEditing.h
+    Source/ML/Models/ML_ONNXModelParsing.cpp
+    Source/ML/Models/ML_ONNXModelParsing.h
+    Source/ML/Models/ML_ONNXProtoField.cpp
+    Source/ML/Models/ML_ONNXProtoField.h
     Source/ML/Models/ML_ONNXRuntimeHelpers.cpp
     Source/ML/Models/ML_ONNXRuntimeHelpers.h
     Source/ML/Models/ML_OrtEnv.cpp
     Source/ML/Models/ML_OrtEnv.h
-    Source/ML/Models/ML_YOLOv5Model.cpp
-    Source/ML/Models/ML_YOLOv5Model.h
+    Source/ML/Models/ML_YOLOModel.cpp
+    Source/ML/Models/ML_YOLOModel.h
     Source/ML/Programs/ML_LabelImages.cpp
     Source/ML/Programs/ML_LabelImages.h
     Source/ML/Programs/ML_LabelImagesOverlayManager.cpp
@@ -1496,6 +1556,8 @@ file(GLOB LIBRARY_SOURCES
     Source/Pokemon/Pokemon_Notification.h
     Source/Pokemon/Pokemon_OriginMarks.cpp
     Source/Pokemon/Pokemon_OriginMarks.h
+    Source/Pokemon/Pokemon_RegionalDex.cpp
+    Source/Pokemon/Pokemon_RegionalDex.h
     Source/Pokemon/Pokemon_ShinySparkleSet.cpp
     Source/Pokemon/Pokemon_ShinySparkleSet.h
     Source/Pokemon/Pokemon_StatsCalculation.cpp
@@ -1731,6 +1793,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonFRLG/Inference/Menus/PokemonFRLG_SummaryDetector.h
     Source/VideoGames/PokemonFRLG/Inference/Menus/PokemonFRLG_TrainerCardDetector.cpp
     Source/VideoGames/PokemonFRLG/Inference/Menus/PokemonFRLG_TrainerCardDetector.h
+    Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_BallReader.cpp
+    Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_BallReader.h
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_BattleLevelUpReader.cpp
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_BattleLevelUpReader.h
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_BattlePokemonDetector.cpp
@@ -1757,6 +1821,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_StatsReader.h
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_TrainerIdReader.cpp
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_TrainerIdReader.h
+    Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_TypeReader.cpp
+    Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_TypeReader.h
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_WildEncounterReader.cpp
     Source/VideoGames/PokemonFRLG/Inference/PokemonFRLG_WildEncounterReader.h
     Source/VideoGames/PokemonFRLG/Inference/Sounds/PokemonFRLG_CatchFanfareDetector.cpp
@@ -1871,14 +1937,20 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonHome/Inference/PokemonHome_BoxGenderDetector.h
     Source/VideoGames/PokemonHome/Inference/PokemonHome_BoxNumberReader.cpp
     Source/VideoGames/PokemonHome/Inference/PokemonHome_BoxNumberReader.h
+    Source/VideoGames/PokemonHome/Inference/PokemonHome_BoxSpacesReader.cpp
+    Source/VideoGames/PokemonHome/Inference/PokemonHome_BoxSpacesReader.h
     Source/VideoGames/PokemonHome/Inference/PokemonHome_BoxViewDetector.cpp
     Source/VideoGames/PokemonHome/Inference/PokemonHome_BoxViewDetector.h
     Source/VideoGames/PokemonHome/Inference/PokemonHome_ButtonDetector.cpp
     Source/VideoGames/PokemonHome/Inference/PokemonHome_ButtonDetector.h
     Source/VideoGames/PokemonHome/Inference/PokemonHome_GigantamaxDetector.cpp
     Source/VideoGames/PokemonHome/Inference/PokemonHome_GigantamaxDetector.h
+    Source/VideoGames/PokemonHome/Inference/PokemonHome_MenuSelectionArrowDetector.cpp
+    Source/VideoGames/PokemonHome/Inference/PokemonHome_MenuSelectionArrowDetector.h
     Source/VideoGames/PokemonHome/Inference/PokemonHome_OriginMarkReader.cpp
     Source/VideoGames/PokemonHome/Inference/PokemonHome_OriginMarkReader.h
+    Source/VideoGames/PokemonHome/Inference/PokemonHome_PageViewDetector.cpp
+    Source/VideoGames/PokemonHome/Inference/PokemonHome_PageViewDetector.h
     Source/VideoGames/PokemonHome/Inference/PokemonHome_SelectionArrowDetector.cpp
     Source/VideoGames/PokemonHome/Inference/PokemonHome_SelectionArrowDetector.h
     Source/VideoGames/PokemonHome/Inference/PokemonHome_ShinyDetector.cpp
@@ -1898,6 +1970,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonHome/PokemonHome_Tests.h
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxNavigation.cpp
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxNavigation.h
+    Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxNavigator.cpp
+    Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxNavigator.h
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxSorter.cpp
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxSorter.h
     Source/VideoGames/PokemonHome/Programs/PokemonHome_BoxSorterLivingDex.cpp
@@ -1910,6 +1984,8 @@ file(GLOB LIBRARY_SOURCES
     Source/VideoGames/PokemonHome/Programs/PokemonHome_PageSwap.h
     Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_ReadSummaryScreen.cpp
     Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_ReadSummaryScreen.h
+    Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_TestBoxNavigation.cpp
+    Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_TestBoxNavigation.h
     Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_TestDatabaseGenerator.cpp
     Source/VideoGames/PokemonHome/Programs/TestPrograms/PokemonHome_TestDatabaseGenerator.h
     Source/VideoGames/PokemonHome/Resources/PokemonHome_PokeballSprites.cpp

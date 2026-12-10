@@ -103,6 +103,7 @@ jobs:
           cd Arduino-Source
           sudo apt update
           sudo apt install ccache clang-tools libopencv-dev libsystemd-dev libsdl3-dev
+          sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev libswresample-dev
 
           sudo apt install ./3rdPartyBinaries/libdpp-10.1.6-linux-x64.deb
 
@@ -112,7 +113,7 @@ jobs:
           cd Arduino-Source
           # libsodium, openssl@3, opus and pkgconf are libdpp's dependencies, installed here so
           # their versions can go into the libdpp cache key below.
-          brew install opencv@4 onnxruntime ccache libsodium openssl@3 opus pkgconf sdl3
+          brew install opencv@4 onnxruntime ccache libsodium openssl@3 opus pkgconf sdl3 ffmpeg
 
           brew tap-new --no-git PA/libdpp
           brew trust PA/libdpp
@@ -188,7 +189,7 @@ jobs:
       # On Windows, install the action's own ccache: the runner's Strawberry Perl puts an older
       # ccache (4.9.1) on PATH, which the default install: detect would use instead.
       - name: Set up ccache
-        uses: hendrikmuhs/ccache-action@v1.2.24
+        uses: hendrikmuhs/ccache-action@v1.2.26
         with:
           key: ${{inputs.os}}-${{inputs.compiler}}
           max-size: 5G
@@ -268,12 +269,14 @@ jobs:
             ls -la "$DOWNLOADED_RESOURCES/$RESOURCE"
           done
 
+      # The tests run with --disable-file-logger: no step reads the log file, so writing it
+      # only takes time. The test results still print to the console, in the job log.
       - name: Run tests (Windows)
         if: startsWith(inputs.os, 'windows') && inputs.run-tests
         run: |
           cd Arduino-Source/SerialPrograms/bin
           $process = Start-Process -FilePath "./RelWithDebInfo/SerialPrograms.exe" `
-                                   -ArgumentList "--command-line-test-mode" `
+                                   -ArgumentList "--command-line-test-mode", "--disable-file-logger" `
                                    -NoNewWindow -Wait -PassThru
           if ($process.ExitCode -ne 0) {
               Write-Error "Tests failed with exit code $($process.ExitCode)"
@@ -287,13 +290,13 @@ jobs:
           TESSDATA_PREFIX: ${{ github.workspace }}/Arduino-Source/SerialPrograms/bin/Resources/Tesseract
         run: |
           cd Arduino-Source/SerialPrograms/bin
-          ./SerialPrograms --command-line-test-mode
+          ./SerialPrograms --command-line-test-mode --disable-file-logger
 
       - name: Run tests (Mac)
         if: startsWith(inputs.os, 'mac') && inputs.run-tests
         run: |
           cd Arduino-Source/SerialPrograms/bin
-          ./SerialPrograms.app/Contents/MacOS/SerialPrograms --command-line-test-mode
+          ./SerialPrograms.app/Contents/MacOS/SerialPrograms --command-line-test-mode --disable-file-logger
 
       # The list of files that passed clang-query, from the latest run on this branch or on main.
       # See .github/scripts/clang-query-cached.py. Unlike ccache, every run saves it: it is only
