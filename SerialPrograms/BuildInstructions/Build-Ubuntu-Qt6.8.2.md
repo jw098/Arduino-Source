@@ -31,6 +31,26 @@ sudo apt install libtesseract-dev libleptonica-dev
 
 Tesseract OCR is enabled only when both of these are found. Without them, CMake silently builds without Tesseract.
 
+### Discord integration (optional)
+
+The program's Discord bot integration uses D++ (libdpp), which must be exactly version 10.1.6. Install it from the package in this repo, from the root of `Arduino-Source`:
+
+```
+sudo apt install ./3rdPartyBinaries/libdpp-10.1.6-linux-x64.deb
+```
+
+Without it, CMake silently builds without Discord integration. When it is found, CMake prints `Compiling with DPP integration enabled`.
+
+### ccache (optional)
+
+ccache caches compiled files, so that rebuilding a file whose contents and compile flags have not changed is almost instant. It does not speed up a first build, and it does not help when you edit a header: every file that includes it still recompiles. It helps when files are rebuilt with the same contents: switching branches and back, a clean rebuild, or building several worktrees of this repo, which share one cache.
+
+```
+sudo apt install ccache
+```
+
+Then add `-DPA_USE_CCACHE=ON` when configuring CMake. It needs ccache 4.8 or newer (Ubuntu 24.04 has 4.9.1). Do not also pass `-DCMAKE_CXX_COMPILER_LAUNCHER=ccache`: CMake stops with an error if you use both.
+
 ONNX Runtime does not need to be installed: CMake downloads it at configure time.
 
 
@@ -78,7 +98,7 @@ CMake clones the [Packages Repo](https://github.com/PokemonAutomation/Packages) 
 
 ### Or build from the command line:
 
-Replace `~/Qt/6.8.2/gcc_64` with the path of your Qt install. Add `-DPA_SDL=ON` if you installed SDL 3.
+Replace `~/Qt/6.8.2/gcc_64` with the path of your Qt install. Add `-DPA_SDL=ON` if you installed SDL 3, and `-DPA_USE_CCACHE=ON` if you installed ccache.
 
 ```
 cd Arduino-Source/SerialPrograms
