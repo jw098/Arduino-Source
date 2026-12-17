@@ -9,7 +9,6 @@ Install the following packages:
 ```
 sudo apt install build-essential cmake ninja-build git pkg-config
 sudo apt install libgl-dev libopencv-dev libsystemd-dev libpulse0 libasound2t64
-sudo apt install libxcb-cursor0
 ```
 
 Why each library is needed:
@@ -19,11 +18,16 @@ Why each library is needed:
 - `libsystemd-dev`: the program always links against `libsystemd` on Linux (for the bundled sdbus-c++). Without it, the final link fails.
 - `libpulse0`: Qt Multimedia links against PulseAudio. Without it, the final link fails with `undefined reference to pa_...`.
 - `libasound2t64`: the bundled Discord Social SDK links against ALSA. Without it, the final link fails with `undefined reference to snd_...`.
-- `libxcb-cursor0`: not needed to build, but Qt needs it to open a window on X11.
 
 Ubuntu Desktop usually has `libpulse0` and `libasound2t64` installed already. They are listed for minimal and server installs.
 
 Optional packages:
+
+```
+sudo apt install libxcb-cursor0
+```
+
+`libxcb-cursor0` is not needed to build. Qt needs it to open a window on an X11 session, or if you run the program with `QT_QPA_PLATFORM=xcb`. On a Wayland session, Qt uses its Wayland plugin, which does not need it.
 
 ```
 sudo apt install libtesseract-dev libleptonica-dev
