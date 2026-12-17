@@ -8,10 +8,20 @@ Install the following packages:
 
 ```
 sudo apt install build-essential cmake ninja-build git pkg-config
-sudo apt install libglx-dev libgl1-mesa-dev libopencv-dev libsystemd-dev
+sudo apt install libgl-dev libopencv-dev libsystemd-dev libpulse0 libasound2t64
+sudo apt install libxcb-cursor0
 ```
 
-`libsystemd-dev` is required: the program always links against `libsystemd` on Linux (for the bundled sdbus-c++).
+Why each library is needed:
+
+- `libgl-dev`: Qt's GUI module needs OpenGL. Without it, CMake fails with `WrapOpenGL could not be found`.
+- `libopencv-dev`: OpenCV, used for all image recognition.
+- `libsystemd-dev`: the program always links against `libsystemd` on Linux (for the bundled sdbus-c++). Without it, the final link fails.
+- `libpulse0`: Qt Multimedia links against PulseAudio. Without it, the final link fails with `undefined reference to pa_...`.
+- `libasound2t64`: the bundled Discord Social SDK links against ALSA. Without it, the final link fails with `undefined reference to snd_...`.
+- `libxcb-cursor0`: not needed to build, but Qt needs it to open a window on X11.
+
+Ubuntu Desktop usually has `libpulse0` and `libasound2t64` installed already. They are listed for minimal and server installs.
 
 Optional packages:
 
